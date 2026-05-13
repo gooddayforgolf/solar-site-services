@@ -1,16 +1,21 @@
-import { checkPin, unauthorized, readPacks, getViewUrl } from "../../lib/db.mjs";
+import {
+  validateSession, checkAdminPin, unauthorized,
+  readPacks, getUserPacks, getViewUrl,
+} from "../../lib/db.mjs";
 
 export default async (request) => {
-  if (!checkPin(request)) return unauthorized();
+  const user = await validateSession(request);
+  const isAdmin = checkAdminPin(request);
+  if (!user && !isAdmin) return unauthorized();
 
-  const packs = await readPacks();
+  let packs;
+  if (isAdmin) {
+    packs = await readPacks();
+  } else {
+    packs = await getUserPacks(user.id);
+  }
 
-  // Recalculate view URLs with current base URL
-  const updated = packs.map((p) => ({
-    ...p,
-    viewUrl: getViewUrl(p.token),
-  }));
-
+  const updated = packs.map(p => ({ ...p, viewUrl: getViewUrl(p.token) }));
   return Response.json(updated);
 };
 
