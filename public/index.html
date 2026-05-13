@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin — Solar Site Services</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <!-- Login Overlay -->
+  <div class="login-overlay" id="loginOverlay">
+    <div class="login-box">
+      <div class="logo-icon">&#9788;</div>
+      <h2>Solar Site Services</h2>
+      <p>Enter your admin PIN to continue</p>
+      <form id="loginForm">
+        <div class="form-group">
+          <input type="password" class="form-input" id="pinInput" placeholder="Admin PIN" autocomplete="off" required>
+        </div>
+        <div class="alert alert-error" id="loginError">Invalid PIN. Please try again.</div>
+        <button type="submit" class="btn btn-primary" style="width:100%">Sign In</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="header" id="appHeader" style="display:none">
+    <div class="header-inner">
+      <a href="/" class="logo">
+        <div class="logo-icon">&#9788;</div>
+        <div class="logo-text">
+          <h1>Solar Site Services</h1>
+          <span>Document Portal</span>
+        </div>
+      </a>
+    </div>
+  </header>
+
+  <!-- Main App -->
+  <main class="container" id="appMain" style="display:none">
+    <!-- Public URL Banner -->
+    <div class="card" id="tunnelBanner" style="display:none;background:var(--green-light);border:1px solid #a7f3d0">
+      <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap">
+        <span style="font-size:1.25rem">&#127760;</span>
+        <div style="flex:1;min-width:200px">
+          <strong style="color:var(--green-dark)">Public URL Active</strong>
+          <div id="tunnelUrl" style="font-size:0.8125rem;color:var(--green-dark);word-break:break-all;margin-top:2px"></div>
+        </div>
+        <span style="font-size:0.75rem;color:var(--green);background:white;padding:0.25rem 0.625rem;border-radius:9999px;font-weight:500">QR codes will work on any phone</span>
+      </div>
+    </div>
+
+    <!-- Upload Card -->
+    <div class="card">
+      <div class="card-title">&#128194; Upload Document</div>
+      <div class="dropzone" id="dropzone">
+        <div class="dropzone-icon">&#128196;</div>
+        <p><strong>Click to browse</strong> or drag &amp; drop a file here</p>
+        <p class="hint">PDF, Word, Excel, or image files accepted</p>
+        <input type="file" id="fileInput" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png,.gif,.webp,.svg" hidden>
+      </div>
+      <div class="upload-progress" id="uploadProgress">
+        <div class="progress-bar-track">
+          <div class="progress-bar-fill" id="progressFill"></div>
+        </div>
+        <div class="progress-label" id="progressLabel">Uploading...</div>
+      </div>
+      <div class="alert alert-error" id="uploadError"></div>
+      <div class="alert alert-success" id="uploadSuccess"></div>
+    </div>
+
+    <!-- Packs List -->
+    <div class="card">
+      <div class="card-title">&#128230; Uploaded Documents</div>
+      <ul class="pack-list" id="packList">
+        <li class="empty-state" id="emptyState">
+          <div class="icon">&#128193;</div>
+          <p>No documents uploaded yet</p>
+        </li>
+      </ul>
+    </div>
+  </main>
+
+  <!-- QR Modal -->
+  <div class="modal-backdrop" id="qrModal">
+    <div class="modal">
+      <h3>QR Code Generated</h3>
+      <p style="font-size:0.875rem;color:var(--gray-500)">Scan to view the document</p>
+      <div class="qr-img" id="qrImgContainer">
+        <img id="qrImg" src="" alt="QR Code">
+      </div>
+      <div class="view-url" id="qrViewUrl"></div>
+      <div class="modal-actions">
+        <button class="btn btn-primary" id="btnSaveQR">&#128190; Save QR Image</button>
+        <button class="btn btn-secondary" id="btnCopyUrl">&#128203; Copy Link</button>
+        <button class="btn btn-secondary" id="btnCloseModal">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    &copy; 2026 Solar Site Services. All rights reserved.
+  </footer>
+
+  <script src="/js/admin.js"></script>
+</body>
+</html>

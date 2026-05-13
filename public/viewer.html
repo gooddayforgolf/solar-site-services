@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document — Solar Site Services</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <header class="header">
+    <div class="header-inner">
+      <a href="#" class="logo" onclick="return false;">
+        <div class="logo-icon">&#9788;</div>
+        <div class="logo-text">
+          <h1>Solar Site Services</h1>
+          <span>Document Portal</span>
+        </div>
+      </a>
+    </div>
+  </header>
+
+  <main class="viewer-container" id="viewerMain">
+    <div class="file-card" id="fileCard" style="display:none">
+      <div class="file-header">
+        <div class="file-title" id="fileName">—</div>
+        <div class="file-meta">
+          <span class="file-meta-item" id="fileSize">&#128190; —</span>
+          <span class="file-meta-item" id="fileDate">&#128197; —</span>
+          <span class="file-meta-item" id="fileType">&#128196; —</span>
+        </div>
+      </div>
+      <div class="file-actions">
+        <a class="btn btn-primary" id="btnDownload" href="#">&#11015; Download File</a>
+        <a class="btn btn-secondary" id="btnPreview" href="#" target="_blank">&#128065; Open in New Tab</a>
+      </div>
+      <div id="previewArea"></div>
+    </div>
+
+    <div id="loadingState" style="text-align:center;padding:4rem 1rem;color:var(--gray-400)">
+      <p style="font-size:1.125rem">Loading document...</p>
+    </div>
+
+    <div id="errorState" style="display:none">
+      <div class="not-found">
+        <h2>404</h2>
+        <p>This document could not be found or has been removed.</p>
+        <br>
+        <p style="font-size:0.875rem;color:var(--gray-400)">If you believe this is an error, please contact Solar Site Services.</p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    &copy; 2026 Solar Site Services. All rights reserved.
+  </footer>
+
+  <script src="/js/viewer.js"></script>
+</body>
+</html>
