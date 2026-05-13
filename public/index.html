@@ -41,26 +41,13 @@
 
   <!-- Main App -->
   <main class="container" id="appMain" style="display:none">
-    <!-- Public URL Banner -->
-    <div class="card" id="tunnelBanner" style="display:none;background:var(--green-light);border:1px solid #a7f3d0">
-      <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap">
-        <span style="font-size:1.25rem">&#127760;</span>
-        <div style="flex:1;min-width:200px">
-          <strong style="color:var(--green-dark)">Public URL Active</strong>
-          <div id="tunnelUrl" style="font-size:0.8125rem;color:var(--green-dark);word-break:break-all;margin-top:2px"></div>
-        </div>
-        <span style="font-size:0.75rem;color:var(--green);background:white;padding:0.25rem 0.625rem;border-radius:9999px;font-weight:500">QR codes will work on any phone</span>
-      </div>
-    </div>
-
-    <!-- Upload Card -->
     <div class="card">
       <div class="card-title">&#128194; Upload Document</div>
       <div class="dropzone" id="dropzone">
         <div class="dropzone-icon">&#128196;</div>
         <p><strong>Click to browse</strong> or drag &amp; drop a file here</p>
-        <p class="hint">PDF, Word, Excel, or image files accepted</p>
-        <input type="file" id="fileInput" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png,.gif,.webp,.svg" hidden>
+        <p class="hint">PDF, Word, Excel, or image files (max 4.5MB)</p>
+        <input type="file" id="fileInput" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png,.gif,.webp" hidden>
       </div>
       <div class="upload-progress" id="uploadProgress">
         <div class="progress-bar-track">
@@ -72,11 +59,10 @@
       <div class="alert alert-success" id="uploadSuccess"></div>
     </div>
 
-    <!-- Packs List -->
     <div class="card">
       <div class="card-title">&#128230; Uploaded Documents</div>
       <ul class="pack-list" id="packList">
-        <li class="empty-state" id="emptyState">
+        <li class="empty-state">
           <div class="icon">&#128193;</div>
           <p>No documents uploaded yet</p>
         </li>
@@ -94,7 +80,7 @@
       </div>
       <div class="view-url" id="qrViewUrl"></div>
       <div class="modal-actions">
-        <button class="btn btn-primary" id="btnSaveQR">&#128190; Save QR Image</button>
+        <a class="btn btn-primary" id="btnSaveQR" href="#" download="qr-code.png">&#128190; Save QR Image</a>
         <button class="btn btn-secondary" id="btnCopyUrl">&#128203; Copy Link</button>
         <button class="btn btn-secondary" id="btnCloseModal">Close</button>
       </div>

@@ -1,18 +1,10 @@
 {
   "name": "solar-site-services",
   "version": "1.0.0",
-  "description": "Secure document handover portal with QR code generation for Solar Site Services",
-  "main": "server.js",
-  "scripts": {
-    "start": "node server.js",
-    "dev": "node --watch server.js"
-  },
+  "description": "Solar Site Services — Document Handover Portal",
+  "type": "module",
   "dependencies": {
-    "express": "^4.21.0",
-    "express-rate-limit": "^7.4.0",
-    "helmet": "^8.0.0",
-    "multer": "^1.4.5-lts.1",
-    "qrcode": "^1.5.4",
-    "uuid": "^10.0.0"
+    "@netlify/blobs": "^8.1.0",
+    "@netlify/functions": "^3.0.0"
   }
 }

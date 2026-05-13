@@ -1,5 +1,5 @@
 /* =========================================================================
-   Solar Site Services — Admin Panel Logic
+   Solar Site Services — Admin Panel (Netlify version)
    ========================================================================= */
 
 (function () {
@@ -7,7 +7,6 @@
 
   let adminPin = '';
 
-  // DOM refs
   const loginOverlay = document.getElementById('loginOverlay');
   const loginForm = document.getElementById('loginForm');
   const pinInput = document.getElementById('pinInput');
@@ -24,7 +23,6 @@
   const uploadSuccess = document.getElementById('uploadSuccess');
 
   const packList = document.getElementById('packList');
-  const emptyState = document.getElementById('emptyState');
 
   const qrModal = document.getElementById('qrModal');
   const qrImg = document.getElementById('qrImg');
@@ -36,33 +34,33 @@
   // ---------------------------------------------------------------------------
   // Login
   // ---------------------------------------------------------------------------
-  loginForm.addEventListener('submit', async (e) => {
+  loginForm.addEventListener('submit', async function (e) {
     e.preventDefault();
-    const pin = pinInput.value.trim();
+    var pin = pinInput.value.trim();
     if (!pin) return;
 
-    // Verify PIN by attempting to list packs
     try {
-      const res = await fetch('/api/packs', {
-        headers: { 'X-Admin-Pin': pin },
+      var res = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Admin-Pin': pin },
+        body: JSON.stringify({ pin: pin }),
       });
       if (res.ok) {
         adminPin = pin;
         sessionStorage.setItem('adminPin', pin);
         showApp();
-        const packs = await res.json();
-        renderPacks(packs);
+        loadPacks();
       } else {
         loginError.classList.add('active');
       }
-    } catch {
+    } catch (err) {
       loginError.textContent = 'Connection error. Please try again.';
       loginError.classList.add('active');
     }
   });
 
   // Check for saved session
-  const savedPin = sessionStorage.getItem('adminPin');
+  var savedPin = sessionStorage.getItem('adminPin');
   if (savedPin) {
     adminPin = savedPin;
     verifyAndLoad();
@@ -70,18 +68,16 @@
 
   async function verifyAndLoad() {
     try {
-      const res = await fetch('/api/packs', {
-        headers: { 'X-Admin-Pin': adminPin },
-      });
+      var res = await fetch('/api/list', { headers: { 'X-Admin-Pin': adminPin } });
       if (res.ok) {
         showApp();
-        const packs = await res.json();
+        var packs = await res.json();
         renderPacks(packs);
       } else {
         sessionStorage.removeItem('adminPin');
         adminPin = '';
       }
-    } catch {
+    } catch (err) {
       // Stay on login
     }
   }
@@ -90,54 +86,30 @@
     loginOverlay.style.display = 'none';
     appHeader.style.display = '';
     appMain.style.display = '';
-    loadTunnelStatus();
-  }
-
-  async function loadTunnelStatus() {
-    try {
-      const res = await fetch('/api/status', {
-        headers: { 'X-Admin-Pin': adminPin },
-      });
-      if (res.ok) {
-        const data = await res.json();
-        const banner = document.getElementById('tunnelBanner');
-        const urlEl = document.getElementById('tunnelUrl');
-        if (data.publicUrl && !data.publicUrl.includes('localhost')) {
-          urlEl.textContent = data.publicUrl;
-          banner.style.display = '';
-        }
-      }
-    } catch {
-      // Not critical
-    }
   }
 
   // ---------------------------------------------------------------------------
   // Drag & Drop + File Select
   // ---------------------------------------------------------------------------
-  dropzone.addEventListener('click', () => fileInput.click());
+  dropzone.addEventListener('click', function () { fileInput.click(); });
 
-  dropzone.addEventListener('dragover', (e) => {
+  dropzone.addEventListener('dragover', function (e) {
     e.preventDefault();
     dropzone.classList.add('dragover');
   });
 
-  dropzone.addEventListener('dragleave', () => {
+  dropzone.addEventListener('dragleave', function () {
     dropzone.classList.remove('dragover');
   });
 
-  dropzone.addEventListener('drop', (e) => {
+  dropzone.addEventListener('drop', function (e) {
     e.preventDefault();
     dropzone.classList.remove('dragover');
-    if (e.dataTransfer.files.length) {
-      uploadFile(e.dataTransfer.files[0]);
-    }
+    if (e.dataTransfer.files.length) uploadFile(e.dataTransfer.files[0]);
   });
 
-  fileInput.addEventListener('change', () => {
-    if (fileInput.files.length) {
-      uploadFile(fileInput.files[0]);
-    }
+  fileInput.addEventListener('change', function () {
+    if (fileInput.files.length) uploadFile(fileInput.files[0]);
   });
 
   // ---------------------------------------------------------------------------
@@ -147,45 +119,45 @@
     hideAlerts();
     uploadProgress.classList.add('active');
     progressFill.style.width = '0%';
-    progressLabel.textContent = `Uploading ${file.name}...`;
+    progressLabel.textContent = 'Uploading ' + file.name + '...';
 
-    const formData = new FormData();
+    var formData = new FormData();
     formData.append('file', file);
 
-    const xhr = new XMLHttpRequest();
+    var xhr = new XMLHttpRequest();
     xhr.open('POST', '/api/upload');
     xhr.setRequestHeader('X-Admin-Pin', adminPin);
 
-    xhr.upload.addEventListener('progress', (e) => {
+    xhr.upload.addEventListener('progress', function (e) {
       if (e.lengthComputable) {
-        const pct = Math.round((e.loaded / e.total) * 100);
+        var pct = Math.round((e.loaded / e.total) * 100);
         progressFill.style.width = pct + '%';
-        progressLabel.textContent = `Uploading ${file.name}... ${pct}%`;
+        progressLabel.textContent = 'Uploading ' + file.name + '... ' + pct + '%';
       }
     });
 
-    xhr.addEventListener('load', () => {
+    xhr.addEventListener('load', function () {
       uploadProgress.classList.remove('active');
       fileInput.value = '';
 
       if (xhr.status === 200) {
-        const data = JSON.parse(xhr.responseText);
-        uploadSuccess.textContent = `"${data.originalName}" uploaded successfully!`;
+        var data = JSON.parse(xhr.responseText);
+        uploadSuccess.textContent = '"' + data.originalName + '" uploaded successfully!';
         uploadSuccess.classList.add('active');
-        showQRModal(data.qrDataUrl, data.viewUrl);
+        showQRModal(data.qrUrl, data.viewUrl);
         loadPacks();
       } else {
         try {
-          const err = JSON.parse(xhr.responseText);
+          var err = JSON.parse(xhr.responseText);
           uploadError.textContent = err.error || 'Upload failed';
-        } catch {
+        } catch (e) {
           uploadError.textContent = 'Upload failed';
         }
         uploadError.classList.add('active');
       }
     });
 
-    xhr.addEventListener('error', () => {
+    xhr.addEventListener('error', function () {
       uploadProgress.classList.remove('active');
       uploadError.textContent = 'Network error. Please try again.';
       uploadError.classList.add('active');
@@ -204,14 +176,12 @@
   // ---------------------------------------------------------------------------
   async function loadPacks() {
     try {
-      const res = await fetch('/api/packs', {
-        headers: { 'X-Admin-Pin': adminPin },
-      });
+      var res = await fetch('/api/list', { headers: { 'X-Admin-Pin': adminPin } });
       if (res.ok) {
-        const packs = await res.json();
+        var packs = await res.json();
         renderPacks(packs);
       }
-    } catch {
+    } catch (err) {
       // Silently fail
     }
   }
@@ -220,51 +190,49 @@
     packList.innerHTML = '';
 
     if (!packs.length) {
-      packList.innerHTML = `
-        <li class="empty-state">
-          <div class="icon">&#128193;</div>
-          <p>No documents uploaded yet</p>
-        </li>`;
+      packList.innerHTML =
+        '<li class="empty-state">' +
+        '<div class="icon">&#128193;</div>' +
+        '<p>No documents uploaded yet</p>' +
+        '</li>';
       return;
     }
 
-    packs.slice().reverse().forEach((pack) => {
-      const li = document.createElement('li');
+    packs.slice().reverse().forEach(function (pack) {
+      var li = document.createElement('li');
       li.className = 'pack-item';
-      li.innerHTML = `
-        <div class="pack-icon">${fileIcon(pack.mimetype)}</div>
-        <div class="pack-info">
-          <div class="pack-name" title="${esc(pack.originalName)}">${esc(pack.originalName)}</div>
-          <div class="pack-meta">${formatSize(pack.size)} &middot; ${formatDate(pack.uploadedAt)}</div>
-        </div>
-        <div class="pack-actions">
-          <button class="btn btn-secondary btn-sm" data-qr="${pack.token}" title="Show QR Code">&#9638; QR</button>
-          <button class="btn btn-danger btn-sm" data-delete="${pack.token}" title="Delete">&#128465;</button>
-        </div>`;
+      li.innerHTML =
+        '<div class="pack-icon">' + fileIcon(pack.mimetype) + '</div>' +
+        '<div class="pack-info">' +
+        '<div class="pack-name" title="' + esc(pack.originalName) + '">' + esc(pack.originalName) + '</div>' +
+        '<div class="pack-meta">' + formatSize(pack.size) + ' &middot; ' + formatDate(pack.uploadedAt) + '</div>' +
+        '</div>' +
+        '<div class="pack-actions">' +
+        '<button class="btn btn-secondary btn-sm" data-qr="' + pack.token + '" title="Show QR Code">&#9638; QR</button>' +
+        '<button class="btn btn-danger btn-sm" data-delete="' + pack.token + '" title="Delete">&#128465;</button>' +
+        '</div>';
       packList.appendChild(li);
     });
 
-    // Attach listeners
-    packList.querySelectorAll('[data-qr]').forEach((btn) => {
-      btn.addEventListener('click', () => regenerateQR(btn.dataset.qr));
+    packList.querySelectorAll('[data-qr]').forEach(function (btn) {
+      btn.addEventListener('click', function () { regenerateQR(btn.dataset.qr); });
     });
 
-    packList.querySelectorAll('[data-delete]').forEach((btn) => {
-      btn.addEventListener('click', () => deletePack(btn.dataset.delete));
+    packList.querySelectorAll('[data-delete]').forEach(function (btn) {
+      btn.addEventListener('click', function () { deletePack(btn.dataset.delete); });
     });
   }
 
   async function regenerateQR(token) {
     try {
-      const res = await fetch(`/api/packs/${token}/qr`, {
-        method: 'POST',
+      var res = await fetch('/api/qr?token=' + encodeURIComponent(token), {
         headers: { 'X-Admin-Pin': adminPin },
       });
       if (res.ok) {
-        const data = await res.json();
-        showQRModal(data.qrDataUrl, data.viewUrl);
+        var data = await res.json();
+        showQRModal(data.qrUrl, data.viewUrl);
       }
-    } catch {
+    } catch (err) {
       alert('Failed to generate QR code');
     }
   }
@@ -273,14 +241,16 @@
     if (!confirm('Delete this document? This cannot be undone.')) return;
 
     try {
-      const res = await fetch(`/api/packs/${token}`, {
-        method: 'DELETE',
-        headers: { 'X-Admin-Pin': adminPin },
+      var res = await fetch('/api/delete', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Admin-Pin': adminPin,
+        },
+        body: JSON.stringify({ token: token }),
       });
-      if (res.ok) {
-        loadPacks();
-      }
-    } catch {
+      if (res.ok) loadPacks();
+    } catch (err) {
       alert('Failed to delete document');
     }
   }
@@ -288,31 +258,25 @@
   // ---------------------------------------------------------------------------
   // QR Modal
   // ---------------------------------------------------------------------------
-  function showQRModal(dataUrl, viewUrl) {
-    qrImg.src = dataUrl;
+  function showQRModal(qrUrl, viewUrl) {
+    qrImg.src = qrUrl;
     qrViewUrl.textContent = viewUrl;
+    btnSaveQR.href = qrUrl;
     qrModal.classList.add('active');
   }
 
-  btnCloseModal.addEventListener('click', () => {
+  btnCloseModal.addEventListener('click', function () {
     qrModal.classList.remove('active');
   });
 
-  qrModal.addEventListener('click', (e) => {
+  qrModal.addEventListener('click', function (e) {
     if (e.target === qrModal) qrModal.classList.remove('active');
   });
 
-  btnSaveQR.addEventListener('click', () => {
-    const link = document.createElement('a');
-    link.download = 'qr-code.png';
-    link.href = qrImg.src;
-    link.click();
-  });
-
-  btnCopyUrl.addEventListener('click', () => {
-    navigator.clipboard.writeText(qrViewUrl.textContent).then(() => {
-      btnCopyUrl.textContent = '✓ Copied!';
-      setTimeout(() => { btnCopyUrl.innerHTML = '&#128203; Copy Link'; }, 2000);
+  btnCopyUrl.addEventListener('click', function () {
+    navigator.clipboard.writeText(qrViewUrl.textContent).then(function () {
+      btnCopyUrl.textContent = '\u2713 Copied!';
+      setTimeout(function () { btnCopyUrl.innerHTML = '&#128203; Copy Link'; }, 2000);
     });
   });
 
@@ -320,10 +284,10 @@
   // Helpers
   // ---------------------------------------------------------------------------
   function fileIcon(mime) {
-    if (mime.includes('pdf')) return '&#128196;';
-    if (mime.includes('word') || mime.includes('document')) return '&#128196;';
-    if (mime.includes('excel') || mime.includes('spreadsheet')) return '&#128200;';
-    if (mime.startsWith('image/')) return '&#127748;';
+    if (mime.indexOf('pdf') !== -1) return '&#128196;';
+    if (mime.indexOf('word') !== -1 || mime.indexOf('document') !== -1) return '&#128196;';
+    if (mime.indexOf('excel') !== -1 || mime.indexOf('spreadsheet') !== -1) return '&#128200;';
+    if (mime.indexOf('image/') === 0) return '&#127748;';
     return '&#128196;';
   }
 
@@ -334,7 +298,7 @@
   }
 
   function formatDate(iso) {
-    const d = new Date(iso);
+    var d = new Date(iso);
     return d.toLocaleDateString('en-AU', {
       day: 'numeric', month: 'short', year: 'numeric',
       hour: '2-digit', minute: '2-digit',
@@ -342,7 +306,7 @@
   }
 
   function esc(str) {
-    const el = document.createElement('span');
+    var el = document.createElement('span');
     el.textContent = str;
     return el.innerHTML;
   }
